@@ -1274,6 +1274,13 @@
 
   .export-avatar-row{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:16px; user-select:none; -webkit-user-select:none; }
   .export-mode-tabs{ display:flex; gap:6px; align-items:center; justify-content:center; margin-bottom:14px; }
+  /* 輸出視窗的模式切換（逐一查看／列表輸出／簡寫列表、文字格式／圖片格式）：大小維持原本的 .sort-btn，
+     只把未選取時的顏色調成和設定分頁（.settings-tab）一致。按鈕仍保留 .sort-btn，程式靠它找按鈕。 */
+  .export-mode-tabs .sort-btn{ color:var(--ink-soft); }
+  .export-mode-tabs .sort-btn.active{ color:#fff; }
+  body.theme-dark .export-mode-tabs .sort-btn:not(.active){ background:var(--panel); border-color:var(--border); color:var(--ink-soft); }
+  body.theme-dark .export-mode-tabs .sort-btn:not(.active):hover{ background:var(--hover-bg); }
+  body.corner-sharp .export-mode-tabs .sort-btn{ border-radius:4px !important; }
   .export-avatar{
     width:52px; height:52px; border-radius:10px; overflow:hidden; border:2px solid var(--border);
     padding:0; background:var(--chip-bg); cursor:pointer; flex-shrink:0;
@@ -1301,15 +1308,62 @@
     background:var(--accent); color:#fff; font-size:11px; font-weight:800; line-height:18px; text-align:center;
     z-index:2; pointer-events:none;
   }
-  /* 輸出視窗：頭像右上角的形態切換鈕（只有有形態 2 的角色才會出現） */
-  .form-switch-btn{
-    position:absolute; top:-5px; right:-5px; z-index:3; min-width:20px; height:20px; padding:0 5px;
-    border:1.5px solid var(--panel); border-radius:10px; background:rgba(0,0,0,.65); color:#fff;
-    font:800 11px/17px var(--mono); text-align:center; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.35);
+  /* 技能優先級：「排序優先級」圓形按鈕（在圖片格式右邊）與排序視窗 */
+  .sp-sort-btn{
+    width:28px; height:28px; padding:0; margin-left:4px; border-radius:50%; border:1px solid var(--border);
+    background:var(--panel); color:var(--ink-soft); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;
   }
+  .sp-sort-btn:hover:not(:disabled){ background:var(--hover-bg); color:var(--accent); border-color:var(--accent); }
+  .sp-sort-btn:disabled{ opacity:.45; cursor:default; }
+  .sp-sort-btn svg{ display:block; }
+  .sp-mode-help{ margin-left:4px; }
+  .sp-frr-btn{ margin-left:4px; }
+  /* 技能優先級：長按清除所有優先級（按鈕和「?」一樣大，外圈進度條＋按鈕＝⇅ 按鈕的大小） */
+  .sp-clear-wrap{ position:relative; width:28px; height:28px; margin-left:4px; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .sp-clear-btn{
+    position:relative; overflow:hidden; --p:0;
+    width:28px; height:28px; padding:0; border-radius:50%; border:1px solid var(--border);
+    background:var(--panel); color:var(--ink-soft); display:inline-flex; align-items:center; justify-content:center;
+    cursor:pointer; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+  }
+  .sp-clear-btn svg{ display:block; pointer-events:none; position:relative; z-index:1; }
+  /* 長按進度：由下往上填色 */
+  .sp-clear-btn::before{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:calc(var(--p) * 100%);
+    background:rgba(229,72,77,.28); pointer-events:none;
+  }
+  .sp-clear-btn:hover:not(:disabled){ color:#e5484d; border-color:#e5484d; }
+  .sp-clear-wrap.pressing .sp-clear-btn, .sp-clear-wrap.pressing .sp-clear-btn:hover{ color:#e5484d; border-color:#e5484d; }   /* 長按時外框變紅 */
+  .sp-clear-btn:disabled{ opacity:.45; cursor:not-allowed; }
+  /* 排序視窗：寬度跟著人數變（電腦一排最多 10 位，手機一排最多 5 位） */
+  .ui-dialog.sp-sort-dialog{ width:max-content; max-width:min(100%, 860px); }
+  .sp-sort-grid{ display:grid; grid-template-columns:repeat(var(--sp-cols, 10), 70px); gap:12px 8px; margin-top:8px; padding-top:6px; justify-content:center; }
+  @media (max-width: 640px){ .sp-sort-grid{ grid-template-columns:repeat(var(--sp-cols-m, 5), minmax(0, 60px)); } }
+  .sp-sort-card.unranked .sp-badge{ background:var(--ink-soft); }
+  .sp-sort-grow{ margin-right:auto; display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink-soft); cursor:pointer; user-select:none; }
+  .sp-sort-grow input{ margin:0; accent-color:var(--accent); }
+  .sp-sort-card{ gap:3px; min-width:0; }
+  .sp-sort-img{ position:relative; width:100%; aspect-ratio:1 / 1; border-radius:10px; overflow:hidden; border:2px solid var(--accent); background:var(--chip-bg); }
+  .sp-sort-img img{ width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; -webkit-user-drag:none; }
+  .sp-sort-form{ position:absolute; right:4px; bottom:4px; min-width:14px; height:14px; padding:0 3px; border-radius:3px; background:rgba(28,37,65,.72); color:#fff; font:800 9.5px/14px var(--mono); text-align:center; }
+  .sp-sort-form.f2{ background:var(--accent); }
+  .sp-sort-name{ font-size:11px; font-weight:600; color:var(--ink); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* 輸出視窗：頭像右下角的形態切換鈕（只有有形態 2 的角色才會出現）。
+     放在頭像內緣、圓角方形，和主畫面卡片上的等級／星級標籤同一種樣式；
+     不往外凸出，就不會和隔壁角色左上角的順位數字疊在一起。
+     看起來是 14px；::before 往外多 4px 當隱形點擊範圍（約 22px），手機上一樣好點。 */
+  .form-switch-btn{
+    position:absolute; right:3px; bottom:3px; z-index:3; min-width:14px; height:14px; padding:0 3px;
+    border:none; border-radius:3px; background:rgba(28,37,65,.72); color:#fff;
+    font:800 9.5px/14px var(--mono); text-align:center; cursor:pointer;
+  }
+  .form-switch-btn::before{ content:""; position:absolute; inset:-4px; }
   .form-switch-btn:hover{ background:var(--accent); }
   .form-switch-btn.f2{ background:var(--accent); }
-  .sp-name{ font-size:10.5px; color:var(--ink-soft); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; }
+  /* 技能優先級那排頭像下方還有名字（.sp-name 高 13px＋間距 3px），編號要往上移到頭像的右下角 */
+  .sp-tile .form-switch-btn{ bottom:19px; }
+  body.corner-sharp .form-switch-btn{ border-radius:2px !important; }
+  .sp-name{ font-size:10.5px; line-height:13px; color:var(--ink-soft); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; }
   .sp-bg-row{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; margin-bottom:10px; }
   .sp-bg-info{ font-size:12px; color:var(--ink-soft); width:100%; text-align:center; }
   .sp-canvas{ display:block; width:100%; height:auto; border:1px solid var(--border); border-radius:8px; background:var(--soft-bg); }
@@ -2020,6 +2074,8 @@
     "4": "好感度樣式：統一刻度"
   };
   let outputMode = false;
+  // 技能優先級的排序和 FRR：關閉輸出視窗後仍保留，直到離開輸出模式才清掉
+  const spKeep = { picks: [], frr: false };
   let selectedIds = [];
   let deselectMode = false;
   // Guards the drag-to-reorder gesture on cards in "撤銷模式" (see
@@ -2051,7 +2107,7 @@
     { id: "hover",     key: "motionHover",     label: "過渡漸變",   desc: "滑鼠移上或選取時的顏色、陰影、圖片放大與開關滑動。" },
     { id: "ripple",    key: "motionRipple",    label: "跳轉光圈",   desc: "跳到某張卡片時的擴散光圈。" },
     { id: "scroll",    key: "motionScroll",    label: "平滑捲動",   desc: "自動捲到目標位置時的捲動過程；關閉後直接跳到位置。" },
-    { id: "panel",     key: "motionPanel",     label: "設定面板",   desc: "技能優先級視窗裡設定面板的展開、收起與切換。" },
+    { id: "panel",     key: "motionPanel",     label: "設定面板",   desc: "設定面板的展開、收起與切換（技能優先級視窗、背景與卡片的下拉選單等）。" },
     { id: "attention", key: "motionAttention", label: "提醒動畫",   desc: "警告點脈動、搜尋設定後的閃爍、說明提示淡入。" }
   ];
   const MOTION_BY_ID = {};
@@ -2850,10 +2906,10 @@
     try{
       settingsLocalKeys().forEach(function(k){ localStorage.removeItem(k); });
     }catch(_){
-      alert("初始化失敗：無法清除瀏覽器儲存的設定，目前設定保持原樣。");
+      await uiAlert("初始化失敗：無法清除瀏覽器儲存的設定，目前設定保持原樣。");
       return;
     }
-    if(slotFail) alert("設定已初始化，但部分背景方案無法清除，重新載入後請再確認。");
+    if(slotFail) await uiAlert("設定已初始化，但部分背景方案無法清除，重新載入後請再確認。");   // 等按完才重新載入
     location.reload();
   }
   function bgSlotsEnsure(){
@@ -3607,6 +3663,7 @@
 
   async function toggleOutputMode(on){
     outputMode = on;
+    spKeep.picks = []; spKeep.frr = false;
     if(on) selectedIds = [];
     deselectMode = false;
     awaitingOutputExitConfirm = false;
@@ -5356,6 +5413,19 @@
     });
   }
 
+  // 取代瀏覽器原生的 alert()／confirm()：外觀跟 App 一致、會跟著深色主題。
+  // 注意：原生的會讓程式停住，這兩個不會，呼叫端一定要 await 等使用者按完再往下跑。
+  function uiAlert(message, title){
+    return askDialog({ title: title || "", message: message,
+      buttons: [{ label: "確定", value: true, kind: "primary" }], cancelValue: true });
+  }
+  function uiConfirm(message, opts){
+    opts = opts || {};
+    return askDialog({ title: opts.title || "", message: message,
+      buttons: [{ label: "取消", value: false }, { label: opts.okLabel || "確定", value: true, kind: opts.danger ? "danger" : "primary" }],
+      cancelValue: false, focusIndex: opts.danger ? 0 : undefined });   // 危險操作預設停在「取消」，避免誤按 Enter
+  }
+
   // 帶「復原」按鈕的提示（刪除後 8 秒內可以直接按）
   function showUndoToast(msg, onUndo){
     const old = document.getElementById("undoToast");
@@ -5366,12 +5436,24 @@
     el.innerHTML = '<span></span><button type="button">復原</button>';
     el.firstChild.textContent = msg;
     const btn = el.querySelector("button");
-    const timer = setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 8000);
+    // 離場：和一般提示一樣淡出（toast-out），動畫關閉時直接移除
+    let gone = false;
+    function hide(){
+      if(gone) return; gone = true;
+      if(!el.parentNode) return;
+      const animOn = !document.body.classList.contains("motion-off-toast") && motionOn("toast");
+      if(!animOn){ el.parentNode.removeChild(el); return; }
+      el.classList.add("toast-out");
+      const done = function(){ if(el.parentNode) el.parentNode.removeChild(el); };
+      el.addEventListener("animationend", done, { once:true });
+      setTimeout(done, 400);
+    }
+    const timer = setTimeout(hide, 8000);
     btn.addEventListener("click", async function(){
       clearTimeout(timer);
       btn.disabled = true;
       try{ await onUndo(); }catch(err){ showToast("復原失敗"); }
-      if(el.parentNode) el.parentNode.removeChild(el);
+      hide();
     });
     document.body.appendChild(el);
     announce(msg);
@@ -6604,7 +6686,19 @@
       });
     }
 
-    imgTabSelect.addEventListener("change", function(){ activeImageTab = this.value; refreshImagePanel(); });
+    // 切換下拉選單時，新面板從舊面板的高度平滑變成自己的高度（變高往下展開、變矮往上收合）
+    function visibleImagePanel(){
+      return [imageUploadPanel, cardDisplayPanel, categoryListPanel, editUiPanel].find(function(p){ return p && p.style.display !== "none"; }) || null;
+    }
+    imgTabSelect.addEventListener("change", function(){
+      const oldP = visibleImagePanel();
+      const oldH = oldP ? oldP.offsetHeight : 0;   // 動畫進行中時量到的是目前看到的高度，接續起來不會跳
+      if(oldP && oldP._seAnim){ oldP._seAnim.cancel(); oldP._seAnim = null; }
+      activeImageTab = this.value;
+      refreshImagePanel();
+      const newP = visibleImagePanel();
+      if(newP && oldH > 0) seSlideResize(newP, oldH);
+    });
 
     const quickAffOnBtn = root.querySelector("#st_quickAffOn");
     const quickAffOffBtn = root.querySelector("#st_quickAffOff");
@@ -7379,6 +7473,13 @@
           '</div>' +
           '<div class="variant-group-note">包含學生、學校與簡寫清單。匯入時可以選擇合併或完全取代。</div>' +
           '<div class="setting-row">' +
+            '<div class="setting-row-label bkp-label"><span class="bkp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg></span><div class="fieldset-title">匯出 CSV</div></div>' +
+            '<div class="field" style="display:flex; gap:6px;">' +
+              '<button type="button" class="btn btn-sm bkp-btn" id="btnCsvExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>匯出</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="variant-group-note">一位學生一列，可用 Excel 或 Google 試算表開啟。不含圖片與借用學生，只能匯出，無法匯入。</div>' +
+          '<div class="setting-row">' +
             '<div class="setting-row-label bkp-label"><span class="bkp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span><div class="fieldset-title">備份檔格式</div></div>' +
             '<div class="theme-toggle-row">' +
               '<button type="button" class="btn btn-sm theme-opt' + (draft.exportFormat !== "plain" ? " active" : "") + '" id="st_exportFmtGzip">壓縮</button>' +
@@ -7731,7 +7832,8 @@
         ["st_ovHideGroupOn", "st_ovHideGroupOff"],
         ["st_ovHideAttrOn", "st_ovHideAttrOff"],
         ["st_navPreviewOn", "st_navPreviewOff"],
-        ["st_batchBtnOn", "st_batchBtnOff"]
+        ["st_batchBtnOn", "st_batchBtnOff"],
+        ["st_quickAffOn", "st_quickAffOff"]
       ]).forEach(function(pair){
         const onBtn = document.getElementById(pair[0]);
         const offBtn = document.getElementById(pair[1]);
@@ -7919,6 +8021,7 @@
     document.getElementById("btnDataExport").addEventListener("click", function(){ exportBackup(); });
     document.getElementById("btnDataImport").addEventListener("click", function(){ document.getElementById("importFileInput").click(); });
     document.getElementById("btnDataTrash").addEventListener("click", function(){ openTrashModal(); });
+    document.getElementById("btnCsvExport").addEventListener("click", function(){ exportStudentsCsv(); });
 
     // 設定備份
     document.getElementById("btnSettingsExport").addEventListener("click", function(){ exportSettingsFile(); });
@@ -8089,8 +8192,8 @@
           }, true);
         }
       })();
-      document.getElementById("btnSyncClear").addEventListener("click", function(){
-        if(!window.confirm("要清除這台裝置上的雲端連線資料（repo、token、裝置名稱、同步記錄）嗎？")) return;
+      document.getElementById("btnSyncClear").addEventListener("click", async function(){
+        if(!(await uiConfirm("要清除這台裝置上的雲端連線資料（repo、token、裝置名稱、同步記錄）嗎？", { title: "清除雲端連線資料", okLabel: "清除", danger: true }))) return;
         localStorage.removeItem(SYNC_KEY);
         const fresh = syncLoadCfg();
         Object.keys(cfg).forEach(function(k){ cfg[k] = fresh[k]; });
@@ -8128,7 +8231,7 @@
       const btn = this;
       const note = document.getElementById("avatarToWebpStatus");
       const say = function(t){ note.style.display = ""; note.textContent = t; };
-      if(!window.confirm("要把現有的 PNG／JPEG 卡片圖片轉換成 WebP 嗎？\n\n• 保留透明背景，只替換轉換後比較小的卡片圖片\n• WebP 是有損壓縮，轉換後無法還原成原圖\n• 會立即寫入資料庫，不需要按「儲存」\n\n建議先匯出備份。")) return;
+      if(!(await uiConfirm("要把現有的 PNG／JPEG 卡片圖片轉換成 WebP 嗎？\n\n• 保留透明背景，只替換轉換後比較小的卡片圖片\n• WebP 是有損壓縮，轉換後無法還原成原圖\n• 會立即寫入資料庫，不需要按「儲存」\n\n建議先匯出備份。", { title: "轉換成 WebP", okLabel: "轉換" }))) return;
       btn.disabled = true;
       try{
         const isConv = function(v){ return typeof v === "string" && /^data:image\/(png|jpeg);/.test(v); };
@@ -9155,9 +9258,10 @@
   }
   function seSlideResize(panel, fromH){
     if(!panel || !panel.animate || !motionOn("panel")) return;
+    // 先取消進行中的動畫再量高度，否則量到的是動畫途中的高度，不是切換後真正的高度
+    if(panel._seAnim){ panel._seAnim.cancel(); panel._seAnim = null; }
     const toH = panel.offsetHeight;
     if(Math.abs(toH - fromH) < 2) return;
-    if(panel._seAnim){ panel._seAnim.cancel(); panel._seAnim = null; }
     const prevOverflow = panel.style.overflow;
     panel.style.overflow = "hidden";
     const anim = panel.animate([{ height: fromH + "px" }, { height: toH + "px" }], { duration: 260, easing: "ease-out" });
@@ -9534,23 +9638,76 @@
       });
     }
 
+    // 這次開啟編輯視窗後刪除的組別。按視窗的「還原」按鈕時要一起還原
+    // （組別存在設定裡、也會動到其他角色的資料，單靠還原這位學生的資料救不回來）。
+    const deletedGroupsThisSession = [];
+    // 把刪除的組別放回原位置，並把當時被移回預設組別的角色分回去；
+    // 之後若某位角色已被改到別的組別，就不動它。每筆紀錄只會還原一次。
+    async function restoreDeletedGroupData(rec){
+      if(rec.restored) return false;
+      rec.restored = true;
+      const now = getVariantGroupsForBase(rec.baseName);
+      if(!now.some(function(g){ return g.id === rec.group.id; })){
+        const restored = now.slice();
+        restored.splice(Math.min(Math.max(rec.index, 0), restored.length), 0, rec.group);
+        setVariantGroupsForBase(rec.baseName, restored);
+      }
+      for(const mid of rec.movedIds){
+        const s = await getStudentById(mid);
+        if(!s || s.variantGroupId) continue;
+        s.variantGroupId = rec.group.id;
+        await putStudent(s);
+      }
+      return true;
+    }
     async function handleDeleteVariantGroup(){
       const groups = getVariantGroupsForBase(currentBaseName);
       const current = groups.find(function(g){ return g.id === variantGroupId; });
       if(!current) return;
-      if(!confirm('確定要刪除組別「' + current.name + '」嗎？此組別中的其他角色會被移回「' + (currentBaseName || "組別1") + '」。')) return;
+      if(!(await uiConfirm('確定要刪除組別「' + current.name + '」嗎？此組別中的其他角色會被移回「' + (currentBaseName || "組別1") + '」。', { title: "刪除組別", okLabel: "刪除", danger: true }))) return;
+      const baseName = currentBaseName;
+      const groupIndex = groups.indexOf(current);
       const remaining = groups.filter(function(g){ return g.id !== current.id; });
-      setVariantGroupsForBase(currentBaseName, remaining);
+      setVariantGroupsForBase(baseName, remaining);
       const memberIds = await scanStudents(function(s){ return (s.id !== st.id && effectiveGroupId(s) === current.id) ? s.id : undefined; });
+      const movedIds = [];   // 被移回預設組別的其他角色（復原時只動這些）
       for(const mid of memberIds){
         const s = await getStudentById(mid);
         if(!s) continue;
         s.variantGroupId = null;
         await putStudent(s);
+        movedIds.push(mid);
       }
       rawMatches = st.name ? await findRawVariantMatches(document.getElementById("f_name").value.trim(), st.id) : rawMatches;
       variantGroupId = null;
       renderVariantBox();
+      // 和刪除學生／學校一樣提供「復原」：把組別放回原位置，被移回預設組別的角色（以及這位學生）再分回這個組別。
+      // 復原前若某位角色已被改到別的組別，就不動它。
+      const rec = { baseName: baseName, group: current, index: groupIndex, movedIds: movedIds, restored: false };
+      deletedGroupsThisSession.push(rec);
+      showUndoToast("已刪除組別「" + current.name + "」", async function(){
+        if(!(await restoreDeletedGroupData(rec))) return;   // 已經被視窗的「還原」按鈕還原過
+        const stillEditing = modalEl && modalEl.isConnected && !autosaveStudentDeleted;
+        if(stillEditing){
+          // 編輯視窗還開著：把表單的組別選回來（存檔時一併寫入）
+          if(!variantGroupId && currentBaseName === baseName){
+            variantGroupId = current.id;
+            const nm = document.getElementById("f_name");
+            rawMatches = nm ? await findRawVariantMatches(nm.value.trim(), st.id) : rawMatches;
+            renderVariantBox();
+            scheduleAutoSave();
+          }
+        } else {
+          // 視窗已關閉：直接把這位學生的資料改回這個組別
+          const me = await getStudentById(st.id);
+          if(me && !me.variantGroupId && getBaseVariantName(me.name) === baseName){
+            me.variantGroupId = current.id;
+            await putStudent(me);
+          }
+          renderMain();
+        }
+        showToast("已復原組別「" + current.name + "」");
+      });
     }
 
     // 分組與簡寫 tab: hidden automatically while it has nothing to show (no
@@ -10661,7 +10818,7 @@
           showToast("已有借用學生「" + other.name + "」，借用角色最多只能同時存在一位");
           return;
         }
-        if(!isNew && !st.borrowed && !confirm("標記為借用學生後，儲存時這位學生的養成資料將被清除。確定嗎？")) return;
+        if(!isNew && !st.borrowed && !(await uiConfirm("標記為借用學生後，儲存時這位學生的養成資料將被清除。確定嗎？", { title: "標記為借用學生", danger: true }))) return;
       }
       isBorrowedMode = !isBorrowedMode;
       applyBorrowedUI();
@@ -10838,6 +10995,10 @@
       if(autosaveEverSaved){
         if(isNew) await deleteStudent(st.id);
         else await putStudent(Object.assign({}, student));
+      }
+      // 這次在視窗裡刪除的組別也一併還原（由新到舊）
+      for(let i = deletedGroupsThisSession.length - 1; i >= 0; i--){
+        try{ await restoreDeletedGroupData(deletedGroupsThisSession[i]); }catch(_){}
       }
       skipDirtyPrompt = true;
       modalSchoolId = originalSchoolId;   // 學校也退回去（關閉時就不會誤報「已移到…」）
@@ -11264,6 +11425,11 @@
     // 技能優先級 tab state (kept while switching between this window's tabs)
     const spMaxN = spMaxPicks(selected.length);
     const spPicks = [];
+    (function(){
+      const ids = new Set(selected.map(function(st){ return st.id; }));
+      spKeep.picks.forEach(function(id){ if(ids.has(id) && spPicks.indexOf(id) === -1 && spPicks.length < spMaxN) spPicks.push(id); });
+    })();
+    let spFrr = spKeep.frr;
     let spSub = "text";        // "text" | "image"
     let spBg = loadSpBg();
     // Earlier background settings (newest last) so 撤銷 / Ctrl+Z can step back
@@ -11315,7 +11481,8 @@
 
     // Same long-press-then-drag reordering used for the school sidebar list,
     // just tracking horizontal (X) position instead of vertical (Y).
-    function makeExportAvatarDraggable(wrap){
+    // onDrop（選用）：拖動放開後改呼叫它，不更新輸出順序（「排序優先級」視窗用）
+    function makeExportAvatarDraggable(wrap, onDrop){
       let dragMode = false;
       let moved = false;
       let activePointerId = null;
@@ -11362,10 +11529,19 @@
         allItems.forEach(function(el){ oldRects.set(el, el.getBoundingClientRect()); });
 
         const others = allItems.filter(function(b){ return b !== wrap; });
+        // 指標拖到整排（或整個格子）的上方／下方外面時，把高度夾回第一排／最後一排，
+        // 改依左右位置決定插入點；否則往下拉會直接跑到最後、往上拉會直接跑到最前。
+        let minTop = Infinity, maxBottom = -Infinity;
+        others.forEach(function(sib){
+          const r = sib.getBoundingClientRect();
+          if(r.top < minTop) minTop = r.top;
+          if(r.bottom > maxBottom) maxBottom = r.bottom;
+        });
+        const py = others.length ? Math.min(Math.max(e.clientY, minTop + 1), maxBottom - 1) : e.clientY;
         let target = null;
         for(const sib of others){
           const r = sib.getBoundingClientRect();
-          if(isBefore(e.clientX, e.clientY, r)){ target = sib; break; }
+          if(isBefore(e.clientX, py, r)){ target = sib; break; }
         }
         let changed = false;
         if(target){
@@ -11434,7 +11610,9 @@
         document.removeEventListener("pointerup", onDocPointerUp);
         document.removeEventListener("pointercancel", onDocPointerUp);
         if(wasDragging){ exportAvatarDragActive = false; }
-        if(wasDragging && moved){
+        if(wasDragging && moved && onDrop){
+          onDrop(wrap.parentNode, wrap);
+        } else if(wasDragging && moved){
           syncSelectedOrderFromDOM(wrap.parentNode);
           // Just reordering avatars, not switching which one is active —
           // skip the auto-copy/toast so dragging doesn't re-copy the same
@@ -11467,6 +11645,9 @@
       });
     }
 
+    // 技能優先級的操作說明：放在「圖片格式」旁邊的「?」裡
+    const spHintText = "依點選順序決定起手技能（最多 " + spMaxN + " 位），未點選的排後面；長按圖片可拖曳排序。";
+
     showModal(
       '<h3>輸出資料</h3>' +
       '<div class="export-section-tabs" id="exportSectionTabs">' +
@@ -11481,11 +11662,15 @@
       '<div class="export-mode-tabs" id="spModeTabs" style="display:none">' +
         '<button type="button" class="sort-btn active" data-mode="text">文字格式</button>' +
         '<button type="button" class="sort-btn" data-mode="image">圖片格式</button>' +
+        '<button type="button" class="sp-sort-btn" id="spSortBtn" title="排序優先級" aria-label="排序優先級"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16"/><path d="M3 8l4-4 4 4"/><path d="M17 20V4"/><path d="M13 16l4 4 4-4"/></svg></button>' +
+        '<span class="sp-clear-wrap" id="spClearWrap">' +
+          '<button type="button" class="sp-clear-btn" id="spClearBtn" title="長按清除所有優先級" aria-label="長按清除所有優先級"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg></button></span>' +
+        '<span class="setting-help sp-mode-help" tabindex="0" role="note" data-tip="' + spHintText + '" aria-label="' + spHintText + '">?</span>' +
+        '<button type="button" class="sort-btn sp-frr-btn" id="spFrrBtn" aria-pressed="false" title="FRR：開啟後，圖片格式的前 5 位是黃色邊框">FRR</button>' +
       '</div>' +
       '<div class="export-avatar-row" id="exportAvatarRow"></div>' +
       '<div class="export-page-tabs" id="exportPageTabs"></div>' +
       '<div id="spPane" style="display:none">' +
-        '<div class="variant-group-note" style="text-align:center;">依點選順序決定起手技能（最多 ' + spMaxN + ' 位），未點選的排後面；長按圖片可拖曳排序。</div>' +
         '<div class="export-avatar-row sp-pick-row" id="spPickRow"></div>' +
       '</div>' +
       '<pre class="export-text" id="exportTextBox"></pre>' +
@@ -11693,7 +11878,176 @@
       spOrderedList().forEach(function(st, i){ rankOf.set(st.id, i); });
       const ranks = selected.map(function(st){ return rankOf.get(st.id); });
       return spRenderCanvas(canvas, selected, spBg, spImgCache, function(){ return token === spRenderToken; },
-        appSettings.skillPrioTitleLang === "en" ? "Skill Priority" : "技能優先級", ranks, spWm);
+        appSettings.skillPrioTitleLang === "en" ? "Skill Priority" : "技能優先級", ranks, spWm, spFrr && selected.length < 7);
+    }
+
+    function spSyncSortBtn(){
+      const b = document.getElementById("spSortBtn");
+      if(!b) return;
+      const ok = selected.length >= 2;
+      b.disabled = !ok;
+      b.title = ok ? "排序優先級" : "至少要有 2 位角色才能排序";
+      const cb = document.getElementById("spClearBtn");
+      if(cb){
+        cb.disabled = spPicks.length === 0;
+        cb.title = spPicks.length ? "長按清除所有優先級" : "目前沒有已排的優先級";
+      }
+    }
+
+    // 長按清除所有優先級：按住約 0.8 秒，外圈進度條跑滿才清除；提早放開或手指移開就取消。
+    // 清除後會跳出「復原」提示，可以一鍵還原原本的優先級。
+    function spInitClearBtn(){
+      const HOLD_MS = 800;
+      const wrap = document.getElementById("spClearWrap");
+      const btn = document.getElementById("spClearBtn");
+      let raf = 0, t0 = 0, pid = null;
+      function stop(){
+        if(raf) cancelAnimationFrame(raf);
+        raf = 0; pid = null;
+        wrap.classList.remove("pressing");
+        btn.style.setProperty("--p", "0");
+      }
+      function fire(){
+        stop();
+        if(!spPicks.length) return;
+        const prev = spPicks.slice();
+        spPicks.splice(0, spPicks.length);
+        render();
+        if(navigator.vibrate) try{ navigator.vibrate(15); }catch(_){}
+        showUndoToast("已清除所有優先級", function(){
+          spPicks.splice(0, spPicks.length);
+          const ids = new Set(selected.map(function(st){ return st.id; }));
+          prev.forEach(function(id){ if(ids.has(id) && spPicks.length < spMaxN) spPicks.push(id); });
+          render();
+        });
+      }
+      function tick(now){
+        const k = Math.min(1, (now - t0) / HOLD_MS);
+        btn.style.setProperty("--p", String(k));
+        if(k >= 1){ fire(); return; }
+        raf = requestAnimationFrame(tick);
+      }
+      btn.addEventListener("pointerdown", function(e){
+        if(btn.disabled || (e.pointerType === "mouse" && e.button !== 0)) return;
+        e.preventDefault();
+        stop();
+        pid = e.pointerId;
+        try{ btn.setPointerCapture(pid); }catch(_){}
+        wrap.classList.add("pressing");
+        t0 = performance.now();
+        raf = requestAnimationFrame(tick);
+      });
+      ["pointerup","pointercancel","lostpointercapture"].forEach(function(ev){
+        btn.addEventListener(ev, function(e){ if(pid !== null && e.pointerId === pid) stop(); });
+      });
+      btn.addEventListener("pointermove", function(e){
+        if(pid === null || e.pointerId !== pid) return;
+        const r = wrap.getBoundingClientRect();
+        if(e.clientX < r.left - 8 || e.clientX > r.right + 8 || e.clientY < r.top - 8 || e.clientY > r.bottom + 8) stop();
+      });
+      btn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+      btn.addEventListener("click", function(){ if(!raf && spPicks.length) showToast("請長按以清除所有優先級"); });
+    }
+
+    // 「排序優先級」：用大卡片顯示全部角色，順序和輸出的一樣（已選入優先級的照編號排在前面，
+    // 其餘照頭像的擺放順序排在後面，左上角顯示「!」）。
+    // 拖動調整整體順序：前面 K 格（K = 目前選入優先級的人數，不會變多或變少）是優先級，
+    // 把「!」的角色拖進前面，它就取得編號，原本排最後的那位會被擠到後面變成「!」。
+    // 按「完成」才寫回：前 K 位成為新的優先級；後面「!」角色之間的先後會寫回頭像的擺放順序。
+    async function spOpenSortDialog(){
+      if(selected.length < 2) return;
+      const list = spOrderedList().filter(Boolean);
+      let K = spPicks.length;   // 有編號的格數（勾選「拖入時新增優先級」時可以變多）
+      const GROW_KEY = "ba-roster-sp-sort-grow";
+      let growMode = localStorage.getItem(GROW_KEY) === "1";
+      const badgeText = function(i){ return i < K ? String(i + 1) : "!"; };
+      const cards = list.map(function(st, i){
+        const av = studentAvatar(st);
+        const form = studentHasForm2(st) && !isBorrowed(st) ? (st.activeForm === 2 ? 2 : 1) : 0;
+        return '<div class="export-avatar-wrap sp-sort-card' + (i < K ? '' : ' unranked') + '" data-id="' + escapeHtml(String(st.id)) + '">' +
+          '<div class="sp-sort-img">' + (av ? '<img src="' + av + '" alt="" draggable="false">'
+            : '<div class="export-avatar-ph">' + escapeHtml((st.name || "?").slice(0, 1)) + '</div>') +
+          (form ? '<span class="sp-sort-form' + (form === 2 ? ' f2' : '') + '">' + form + '</span>' : '') + '</div>' +
+          '<span class="sp-badge">' + badgeText(i) + '</span>' +
+          '<span class="sp-sort-name">' + escapeHtml(st.name || "") + '</span>' +
+        '</div>';
+      }).join("");
+      const n = list.length;
+      const gridStyle = '--sp-cols:' + Math.min(n, 10) + ';--sp-cols-m:' + Math.min(n, 5) + ';';
+      const dlgOpts = {
+        title: "排序優先級",
+        message: K ? "拖動卡片調整順序，數字是優先級（1 號最優先），「!」是沒有選入優先級的角色。"
+                   : "目前沒有選入優先級的角色（「!」），拖動只會調整排列順序。",
+        bodyHtml: '<div class="sp-sort-grid" style="' + gridStyle + '">' + cards + '</div>' +
+          '<label class="sp-sort-grow" title="勾選：把「!」的角色拖到某個位置，就取得那個位置的優先級，其他人往後順延（最多 ' + spMaxN + ' 位）。不勾選：有編號的格數不變，排最後的會被擠成「!」。">' +
+            '<input type="checkbox" id="spSortGrow"' + (growMode ? ' checked' : '') + '> 拖入時新增優先級</label>',
+        buttons: [{ label: "取消", value: false }, { label: "完成", value: true, kind: "primary" }],
+        cancelValue: false,
+        collect: function(root){
+          return Array.from(root.querySelectorAll(".sp-sort-card")).map(function(el){ return el.dataset.id; });
+        }
+      };
+      const ask = askDialog(dlgOpts);
+      // askDialog 已經把視窗放進畫面：接上拖動，放開時重新標上編號／「!」
+      const backs = document.querySelectorAll(".ui-dialog-backdrop");
+      const grid = backs.length ? backs[backs.length - 1].querySelector(".sp-sort-grid") : null;
+      if(grid){
+        const dlg = grid.closest(".ui-dialog");
+        if(dlg) dlg.classList.add("sp-sort-dialog");
+        // 勾選框移到按鈕列的左邊（左下角）；狀態記在瀏覽器裡，下次打開沿用
+        const growLabel = dlg && dlg.querySelector(".sp-sort-grow");
+        const actions = dlg && dlg.querySelector(".ui-dialog-actions");
+        if(growLabel && actions) actions.insertBefore(growLabel, actions.firstChild);
+        const growCb = dlg && dlg.querySelector("#spSortGrow");
+        if(growCb) growCb.addEventListener("change", function(){
+          growMode = growCb.checked;
+          try{ localStorage.setItem(GROW_KEY, growMode ? "1" : "0"); }catch(_){}
+        });
+        grid.querySelectorAll(".sp-sort-card").forEach(function(card){
+          makeExportAvatarDraggable(card, function(row, moved){
+            // 勾選時：「!」的角色被拖到有編號的範圍（或緊接在最後一個編號後面）→ 取得該位置的編號，編號格數 +1
+            if(growMode && moved && moved.classList.contains("unranked")){
+              const idx = Array.prototype.indexOf.call(row.querySelectorAll(".sp-sort-card"), moved);
+              if(idx <= K){
+                if(K < spMaxN) K++;
+                else showToast("優先級最多 " + spMaxN + " 位，排最後的改成「!」");
+              }
+            }
+            row.querySelectorAll(".sp-sort-card").forEach(function(c, i){
+              c.classList.toggle("unranked", i >= K);
+              const b = c.querySelector(".sp-badge");
+              if(b) b.textContent = badgeText(i);
+            });
+          });
+        });
+      }
+      const ok = await ask;
+      if(!ok) return;
+      const order = dlgOpts.result;   // 按下「完成」時由 collect() 讀出的卡片順序
+      if(!order || order.length !== n) return;
+      const byId = {};
+      list.forEach(function(st){ byId[String(st.id)] = st; });
+      const ordered = order.map(function(idStr){ return byId[idStr]; });
+      if(ordered.some(function(x){ return !x; })) return;
+      if(ordered.every(function(st, i){ return st === list[i]; })) return;   // 沒有變動
+      // 1) 前 K 位成為新的優先級
+      spPicks.splice(0, spPicks.length);
+      ordered.slice(0, K).forEach(function(st){ spPicks.push(st.id); });
+      // 2) 後面「!」角色的先後寫回擺放順序：只在它們原本佔的位置之間調換，已選入優先級的角色位置不動
+      const restIds = new Set(ordered.slice(K).map(function(st){ return st.id; }));
+      const restQueue = ordered.slice(K);
+      let changedOrder = false;
+      for(let i = 0; i < selected.length; i++){
+        if(restIds.has(selected[i].id)){
+          const nx = restQueue.shift();
+          if(selected[i] !== nx){ selected[i] = nx; changedOrder = true; }
+        }
+      }
+      if(changedOrder){
+        selectedIds = selected.map(function(s2){ return s2.id; });
+        refreshDeselectGridWithReorderAnimation();
+      }
+      render();
     }
 
     function spRenderPicks(){
@@ -11811,7 +12165,7 @@
     }
 
     async function spDeletePreset(slot){
-      if(!confirm("確定要刪除方案 " + slot + " 嗎？")) return;
+      if(!(await uiConfirm("確定要刪除方案 " + slot + " 嗎？", { title: "刪除方案", okLabel: "刪除", danger: true }))) return;
       try{
         await spPresetDelete(slot);
         spPresets[slot - 1] = null;
@@ -12159,12 +12513,18 @@
       }
     }
 
-    document.querySelectorAll("#spModeTabs .sort-btn").forEach(function(b){
+    document.getElementById("spFrrBtn").addEventListener("click", function(){
+      spFrr = !spFrr;
+      render();
+    });
+    document.querySelectorAll("#spModeTabs .sort-btn[data-mode]").forEach(function(b){
       b.addEventListener("click", function(){
         spSub = b.getAttribute("data-mode");
         render();
       });
     });
+    document.getElementById("spSortBtn").addEventListener("click", spOpenSortDialog);
+    spInitClearBtn();
     document.getElementById("spBgUpload").addEventListener("click", function(){
       document.getElementById("spBgFile").click();
     });
@@ -12361,6 +12721,7 @@
     }
     function spSlideResize(panel, fromH){
       if(!panel || !panel.animate || !motionOn("panel")) return;
+      if(panel._spAnim){ panel._spAnim.cancel(); panel._spAnim = null; }   // 先取消再量，才量得到真正的目標高度
       const toH = panel.offsetHeight;
       if(Math.abs(toH - fromH) < 2) return;
       const prevOverflow = panel.style.overflow;
@@ -12445,11 +12806,19 @@
 
       root.querySelectorAll(".output-subtab").forEach(function(tab){
         tab.addEventListener("click", function(){
+          // 面板展開中才做高度動畫：從目前高度平滑變到新高度（變高往下展開、變矮往上收合）
+          const animate = spTab === "settings" && root.style.display !== "none";
+          const oldH = animate ? root.offsetHeight : 0;   // 動畫進行中時是目前看到的高度
+          if(animate && root._spAnim){ root._spAnim.cancel(); root._spAnim = null; }
           root.querySelectorAll(".output-subtab").forEach(function(t){ t.classList.toggle("active", t === tab); });
           root.querySelectorAll(".output-subpage").forEach(function(pg){
             pg.style.display = (pg.dataset.osub === tab.dataset.osub) ? "block" : "none";
           });
-          reveal();
+          if(animate && oldH > 0){
+            const newH = root.offsetHeight;
+            spSlideResize(root, oldH);
+            if(newH > oldH) spRevealTab("settings", newH);   // 變高：視窗跟著往下捲；變矮：內容收合時自然往上
+          } else reveal();
         });
       });
       function setFormPersist(v){
@@ -12530,10 +12899,16 @@
         avatarRow.innerHTML = "";
         tabsEl.innerHTML = "";
         if(modalEl) modalEl.style.maxWidth = Math.max(parseInt(exportMaxWidth, 10), 640) + "px";
+        spKeep.picks = spPicks.slice(); spKeep.frr = spFrr;
         spRenderPicks();
-        document.querySelectorAll("#spModeTabs .sort-btn").forEach(function(b){
+        spSyncSortBtn();
+        document.querySelectorAll("#spModeTabs .sort-btn[data-mode]").forEach(function(b){
           b.classList.toggle("active", b.getAttribute("data-mode") === spSub);
         });
+        const frrBtn = document.getElementById("spFrrBtn");
+        frrBtn.style.display = selected.length < 7 ? "" : "none";
+        frrBtn.classList.toggle("active", spFrr);
+        frrBtn.setAttribute("aria-pressed", spFrr ? "true" : "false");
         if(priorityImage){
           spRenderImage();
         } else {
@@ -12835,16 +13210,21 @@
   }
 
 
-  // Up to 5 picks when there are 6 or fewer people, up to 9 with more
-  // (never more than the number of people selected).
-  function spMaxPicks(n){ return Math.min(n, n <= 6 ? 5 : 9); }
+  // 最後一位永遠不能被選：N 位角色最多選 N-1 位，剩下的那位自動排在最後。
+  function spMaxPicks(n){ return Math.max(0, n - 1); }
 
-  function spFrameKinds(n){
-    const yellowCount = n <= 6 ? 3 : 5;
+  // 圖片格式的邊框：
+  // - 一般：6 人以下前 3 位黃框，7 人以上前 5 位黃框，其餘藍框（3 人以下全部黃框）。
+  // - FRR 開啟（少於 7 人才有）：前 5 位黃框。
+  // - 最後一位無邊框只在「剛好 6 人且 FRR 沒開」或「剛好 10 人」時，其他情況照上面的規則。
+  function spFrameKinds(n, frr){
+    const useFrr = !!frr && n < 7;
+    const yellowCount = useFrr ? 5 : (n <= 6 ? 3 : 5);
+    const lastNone = (n === 6 && !useFrr) || n === 10;
     const out = [];
     for(let i = 0; i < n; i++){
       if(n <= 3 || i < yellowCount) out.push("yellow");
-      else if(i === n - 1) out.push("none");
+      else if(i === n - 1 && lastNone) out.push("none");
       else out.push("blue");
     }
     return out;
@@ -13720,7 +14100,7 @@
 
   // `ranks[i]` (optional) = priority position (0-based) of list[i]. Avatars stay in
   // `list` order (same as 輸出模式); only the frame colour and number follow the rank.
-  async function spRenderCanvas(canvas, list, bg, cache, isCurrent, title, ranks, wm){
+  async function spRenderCanvas(canvas, list, bg, cache, isCurrent, title, ranks, wm, frr){
     const load = function(src){
       if(!src) return Promise.resolve(null);
       if(!cache.has(src)) cache.set(src, spLoadImage(src));
@@ -13755,7 +14135,7 @@
 
     const n = list.length;
     const rows = spRowSplit(n);
-    const kinds = spFrameKinds(n);
+    const kinds = spFrameKinds(n, frr);
     const GAP = 0.14;
     const margin = 0.06 * Math.min(W, H);
 
@@ -13934,7 +14314,7 @@
       URL.revokeObjectURL(url);
       showToast("已匯出除錯資料");
     } catch(err){
-      alert("匯出除錯資料失敗：" + ((err && err.message) || err));
+      await uiAlert("匯出除錯資料失敗：" + ((err && err.message) || err));
     }
   }
 
@@ -14040,6 +14420,68 @@
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  }
+
+  // 匯出 CSV：一位學生一列（UTF-8 加 BOM，Excel 直接開啟中文不會亂碼）。
+  // 只供檢視／整理用，不能匯入；不含圖片、內部 ID 與借用學生（與備份相同）。
+  async function exportStudentsCsv(){
+    try{
+      const allSchools = await getAllSchools();
+      const students = (await getAllStudents()).filter(function(s){ return !s.borrowed; });
+      // 學校照自訂順序（同側邊欄預設），再照名字
+      const schoolSorted = allSchools.slice().sort(function(a,b){
+        const ao = a.order != null ? a.order : Infinity;
+        const bo = b.order != null ? b.order : Infinity;
+        if(ao !== bo) return ao - bo;
+        return (a.name || "").localeCompare(b.name || "", "zh-Hant");
+      });
+      const schoolRank = {}, schoolName = {};
+      schoolSorted.forEach(function(sc, i){ schoolRank[sc.id] = i; schoolName[sc.id] = sc.name || ""; });
+      const rankOf = function(st){ return Object.prototype.hasOwnProperty.call(schoolRank, st.schoolId) ? schoolRank[st.schoolId] : Infinity; };
+      students.sort(function(a,b){
+        const ra = rankOf(a), rb = rankOf(b);
+        if(ra !== rb) return ra < rb ? -1 : 1;
+        return (a.name || "").localeCompare(b.name || "", undefined, { numeric: true, sensitivity: "base" });
+      });
+      const nameOf = function(list, id){ const x = id ? list.find(function(o){ return o.id === id; }) : null; return x ? x.name : ""; };
+      const num = function(v){ return (v == null || v === "") ? 0 : v; };
+      const header = ["學校","名字","形態2名字","屬性","裝甲","星級","等級","好感度",
+        "攻擊類裝備","生存類裝備","挂件類裝備","好感裝備",
+        "EX技能","普通技能","强化技能","輔助技能",
+        "專武等級","解放-攻擊","解放-生命","解放-治癒力","簡寫意義"];
+      const rows = students.map(function(st){
+        const ws = st.weaponStar || 0;
+        const meanings = [st.abbrevMeaning, st.hasForm2 ? st.abbrevMeaning2 : null].filter(Boolean).join(" / ");
+        return [
+          schoolName[st.schoolId] || "", st.name || "", st.hasForm2 ? (st.name2 || "") : "",
+          nameOf(ATTRIBUTES, st.attribute), nameOf(ARMORS, st.armor), starLabelText(ws),
+          num(st.level), num(st.affinity),
+          num(st.gearAtk), num(st.gearSurv), num(st.gearPend), num(st.gearBond),
+          num(st.skillEx), num(st.skillN), num(st.skillEnh), num(st.skillSub),
+          ws >= 6 ? num(st.weaponLevel) : 0, num(st.release1), num(st.release2), num(st.release3),
+          meanings
+        ];
+      });
+      const cell = function(v){
+        let t = String(v == null ? "" : v);
+        // 以 = + - @ 開頭的文字在試算表會被當成公式，前面加 ' 讓它保持純文字
+        if(typeof v === "string" && /^[=+\-@\t\r]/.test(t)) t = "'" + t;
+        return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+      };
+      const csv = [header].concat(rows).map(function(r){ return r.map(cell).join(","); }).join("\r\n") + "\r\n";
+      const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ba-roster-students-" + new Date().toISOString().slice(0,10) + ".csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      showToast("已匯出 " + rows.length + " 位學生");
+    } catch(err){
+      showToast("匯出 CSV 失敗");
+    }
   }
 
   // Combines a locally-stored abbreviation list with one from an imported
@@ -14174,14 +14616,14 @@
   async function importSettingsFile(file){
     let data;
     try{ data = await readJsonBuffer(await file.arrayBuffer(), "設定檔"); }
-    catch(err){ alert(err.message); return; }
+    catch(err){ await uiAlert(err.message); return; }
     if(!data || data.type !== "ba-roster-settings" || !data.localStorage || typeof data.localStorage !== "object"){
-      alert("這不是設定匯出檔（請選用「匯出設定」產生的檔案）。"); return;
+      await uiAlert("這不是設定匯出檔（請選用「匯出設定」產生的檔案）。"); return;
     }
     const entries = Object.keys(data.localStorage).filter(function(k){ return settingsKeyOk(k) && typeof data.localStorage[k] === "string"; });
     const slotNums = Object.keys(data.bgSlots || {}).map(Number).filter(function(n){ return n >= 1 && n <= BG_SLOT_MAX && data.bgSlots[n] && typeof data.bgSlots[n] === "object"; });
-    if(!entries.length && !slotNums.length){ alert("檔案裡沒有可匯入的設定。"); return; }
-    if(!window.confirm("匯入設定會取代目前所有的設定（含背景圖片與各背景方案），學生資料不受影響。\n\n檔案內容：" + entries.length + " 項設定、" + slotNums.length + " 個背景方案。\n要繼續嗎？")) return;
+    if(!entries.length && !slotNums.length){ await uiAlert("檔案裡沒有可匯入的設定。"); return; }
+    if(!(await uiConfirm("匯入設定會取代目前所有的設定（含背景圖片與各背景方案），學生資料不受影響。\n\n檔案內容：" + entries.length + " 項設定、" + slotNums.length + " 個背景方案。\n要繼續嗎？", { title: "匯入設定", okLabel: "匯入", danger: true }))) return;
     const old = {};
     settingsLocalKeys().forEach(function(k){ old[k] = localStorage.getItem(k); });
     try{
@@ -14193,7 +14635,7 @@
         settingsLocalKeys().forEach(function(k){ localStorage.removeItem(k); });
         Object.keys(old).forEach(function(k){ localStorage.setItem(k, old[k]); });
       }catch(_){}
-      alert("匯入失敗：瀏覽器儲存空間不足，已保留原本的設定。");
+      await uiAlert("匯入失敗：瀏覽器儲存空間不足，已保留原本的設定。");
       return;
     }
     try{
@@ -14204,7 +14646,7 @@
       }
     }catch(_){}
     bgSlotsDiscardPending();
-    alert("設定已匯入，頁面將重新載入。");
+    await uiAlert("設定已匯入，頁面將重新載入。");   // 等按完才重新載入
     location.reload();
   }
 
@@ -14257,7 +14699,7 @@
     reader.onload = async function(e){
       let data;
       try{ data = await parseBackupBuffer(e.target.result); }
-      catch(err){ alert(err.message); return; }
+      catch(err){ await uiAlert(err.message); return; }
       let diff = null, diffMsg = "合併匯入：保留現有資料，新增或更新備份裡的內容。\n完全取代：先清空現有資料，再以備份檔取代。";
       try{
         diff = await backupDiff(data);
@@ -14290,7 +14732,7 @@
         if(!sure) return;
       }
       await applyBackupData(data, mode);
-      alert("匯入完成。");
+      await uiAlert("匯入完成。");
     };
     reader.readAsArrayBuffer(file);
   }
@@ -14535,7 +14977,7 @@
     syncValidate(cfg);
     say("檢查雲端中…");
     const repo = await (await syncGh(cfg, "/repos/" + cfg.repo.trim())).json();
-    if(!repo.private && !window.confirm("⚠ 這個 repo 是「公開」的，推送的學生資料任何人都看得到。\n\n確定要繼續嗎？（建議改用私人 repo）")){
+    if(!repo.private && !(await uiConfirm("⚠ 這個 repo 是「公開」的，推送的學生資料任何人都看得到。\n\n確定要繼續嗎？（建議改用私人 repo）", { title: "公開的 repo", okLabel: "仍要推送", danger: true }))){
       say("已取消推送。"); return;
     }
     const meta = await syncGetMeta(cfg);
