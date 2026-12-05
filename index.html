@@ -1343,6 +1343,7 @@
   .sp-sort-grow{ margin-right:auto; display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink-soft); cursor:pointer; user-select:none; }
   .sp-sort-grow input{ margin:0; accent-color:var(--accent); }
   .sp-sort-card{ gap:3px; min-width:0; }
+  .sp-sort-card.unranked{ cursor:pointer; }
   .sp-sort-img{ position:relative; width:100%; aspect-ratio:1 / 1; border-radius:10px; overflow:hidden; border:2px solid var(--accent); background:var(--chip-bg); }
   .sp-sort-img img{ width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; -webkit-user-drag:none; }
   .sp-sort-form{ position:absolute; right:4px; bottom:4px; min-width:14px; height:14px; padding:0 3px; border-radius:3px; background:rgba(28,37,65,.72); color:#fff; font:800 9.5px/14px var(--mono); text-align:center; }
@@ -11960,11 +11961,14 @@
       let K = spPicks.length;   // 有編號的格數（勾選「拖入時新增優先級」時可以變多）
       const GROW_KEY = "ba-roster-sp-sort-grow";
       let growMode = localStorage.getItem(GROW_KEY) === "1";
-      const badgeText = function(i){ return i < K ? String(i + 1) : "!"; };
+      // 其他角色都已有優先級時（只剩最後一個「!」），最後那位自動標成「L」（最後一位）
+      const isLast = function(i){ return i >= K && K >= list.length - 1 && i === list.length - 1; };
+      const isRanked = function(i){ return i < K || isLast(i); };
+      const badgeText = function(i){ return i < K ? String(i + 1) : isLast(i) ? "L" : "!"; };
       const cards = list.map(function(st, i){
         const av = studentAvatar(st);
         const form = studentHasForm2(st) && !isBorrowed(st) ? (st.activeForm === 2 ? 2 : 1) : 0;
-        return '<div class="export-avatar-wrap sp-sort-card' + (i < K ? '' : ' unranked') + '" data-id="' + escapeHtml(String(st.id)) + '">' +
+        return '<div class="export-avatar-wrap sp-sort-card' + (isRanked(i) ? '' : ' unranked') + '" data-id="' + escapeHtml(String(st.id)) + '">' +
           '<div class="sp-sort-img">' + (av ? '<img src="' + av + '" alt="" draggable="false">'
             : '<div class="export-avatar-ph">' + escapeHtml((st.name || "?").slice(0, 1)) + '</div>') +
           (form ? '<span class="sp-sort-form' + (form === 2 ? ' f2' : '') + '">' + form + '</span>' : '') + '</div>' +
@@ -11973,11 +11977,16 @@
         '</div>';
       }).join("");
       const n = list.length;
+      // 說明文字跟著目前狀態變：沒有優先級／一般／全部排好（最後一位是「L」，不算「!」）
+      const sortMsg = function(){
+        if(K === 0) return "目前沒有選入優先級的角色（「!」），拖動只會調整排列順序。";
+        if(K >= n - 1) return "所有角色都已排好優先級，拖動卡片調整順序，數字是優先級（1 號最優先），「L」是自動排在最後的角色。";
+        return "拖動卡片調整順序，數字是優先級（1 號最優先），「!」是沒有選入優先級的角色。";
+      };
       const gridStyle = '--sp-cols:' + Math.min(n, 10) + ';--sp-cols-m:' + Math.min(n, 5) + ';';
       const dlgOpts = {
         title: "排序優先級",
-        message: K ? "拖動卡片調整順序，數字是優先級（1 號最優先），「!」是沒有選入優先級的角色。"
-                   : "目前沒有選入優先級的角色（「!」），拖動只會調整排列順序。",
+        message: sortMsg(),
         bodyHtml: '<div class="sp-sort-grid" style="' + gridStyle + '">' + cards + '</div>' +
           '<label class="sp-sort-grow" title="勾選：把「!」的角色拖到某個位置，就取得那個位置的優先級，其他人往後順延（最多 ' + spMaxN + ' 位）。不勾選：有編號的格數不變，排最後的會被擠成「!」。">' +
             '<input type="checkbox" id="spSortGrow"' + (growMode ? ' checked' : '') + '> 拖入時新增優先級</label>',
@@ -12003,6 +12012,15 @@
           growMode = growCb.checked;
           try{ localStorage.setItem(GROW_KEY, growMode ? "1" : "0"); }catch(_){}
         });
+        const relabel = function(){
+          const msgEl = dlg && dlg.querySelector(".ui-dialog-msg");
+          if(msgEl) msgEl.textContent = sortMsg();
+          grid.querySelectorAll(".sp-sort-card").forEach(function(c, i){
+            c.classList.toggle("unranked", !isRanked(i));
+            const b = c.querySelector(".sp-badge");
+            if(b) b.textContent = badgeText(i);
+          });
+        };
         grid.querySelectorAll(".sp-sort-card").forEach(function(card){
           makeExportAvatarDraggable(card, function(row, moved){
             // 勾選時：「!」的角色被拖到有編號的範圍（或緊接在最後一個編號後面）→ 取得該位置的編號，編號格數 +1
@@ -12013,11 +12031,18 @@
                 else showToast("優先級最多 " + spMaxN + " 位，排最後的改成「!」");
               }
             }
-            row.querySelectorAll(".sp-sort-card").forEach(function(c, i){
-              c.classList.toggle("unranked", i >= K);
-              const b = c.querySelector(".sp-badge");
-              if(b) b.textContent = badgeText(i);
-            });
+            relabel();
+          });
+          // 點一下「!」的角色：直接取得下一個編號（例如已有 1、2 號就變 3 號），移到已編號角色的後面
+          card.addEventListener("click", function(){
+            if(card.dataset.dragMoved === "1"){ card.dataset.dragMoved = "0"; return; }
+            if(!card.classList.contains("unranked")) return;
+            if(K >= spMaxN){ showToast("優先級最多 " + spMaxN + " 位"); return; }
+            const all = grid.querySelectorAll(".sp-sort-card");
+            const ref = all[K];
+            if(ref !== card) grid.insertBefore(card, ref);
+            K++;
+            relabel();
           });
         });
       }
