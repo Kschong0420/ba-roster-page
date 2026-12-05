@@ -1813,8 +1813,8 @@
   })();
 
   // 版本資訊：每次改版時更新這兩個值（顯示在 設定 › 通用設定）
-  const APP_VERSION = "2026.11.20";
-  const APP_UPDATED = "2026-11-20";
+  const APP_VERSION = "2026.12.05";
+  const APP_UPDATED = "2026-12-05";
   function appVersionText(){
     const days = Math.max(0, Math.floor((Date.now() - new Date(APP_UPDATED + "T00:00:00").getTime()) / 86400000));
     const ago = days === 0 ? "今天更新" : days < 30 ? days + " 天前更新" : days < 365 ? Math.floor(days / 30) + " 個月前更新" : Math.floor(days / 365) + " 年前更新";
