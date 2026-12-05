@@ -1343,7 +1343,7 @@
   .sp-sort-grow{ margin-right:auto; display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink-soft); cursor:pointer; user-select:none; }
   .sp-sort-grow input{ margin:0; accent-color:var(--accent); }
   .sp-sort-card{ gap:3px; min-width:0; }
-  .sp-sort-card.unranked{ cursor:pointer; }
+  .sp-sort-card{ cursor:pointer; }
   .sp-sort-img{ position:relative; width:100%; aspect-ratio:1 / 1; border-radius:10px; overflow:hidden; border:2px solid var(--accent); background:var(--chip-bg); }
   .sp-sort-img img{ width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; -webkit-user-drag:none; }
   .sp-sort-form{ position:absolute; right:4px; bottom:4px; min-width:14px; height:14px; padding:0 3px; border-radius:3px; background:rgba(28,37,65,.72); color:#fff; font:800 9.5px/14px var(--mono); text-align:center; }
@@ -12033,12 +12033,22 @@
             }
             relabel();
           });
-          // 點一下「!」的角色：直接取得下一個編號（例如已有 1、2 號就變 3 號），移到已編號角色的後面
+          // 點一下「!」的角色：直接取得下一個編號（例如已有 1、2 號就變 3 號），移到已編號角色的後面。
+          // 點一下有編號的角色：移除它的優先級，後面的編號往前補，它變成第一個「!」。「L」點了沒有反應。
           card.addEventListener("click", function(){
             if(card.dataset.dragMoved === "1"){ card.dataset.dragMoved = "0"; return; }
+            const all = Array.from(grid.querySelectorAll(".sp-sort-card"));
+            const idx = all.indexOf(card);
+            if(idx < 0) return;
+            if(idx < K){
+              const ref = all[K];   // 第一個沒有編號的位置（全部都有編號時是 undefined → 放到最後）
+              if(ref) grid.insertBefore(card, ref); else grid.appendChild(card);
+              K--;
+              relabel();
+              return;
+            }
             if(!card.classList.contains("unranked")) return;
             if(K >= spMaxN){ showToast("優先級最多 " + spMaxN + " 位"); return; }
-            const all = grid.querySelectorAll(".sp-sort-card");
             const ref = all[K];
             if(ref !== card) grid.insertBefore(card, ref);
             K++;
